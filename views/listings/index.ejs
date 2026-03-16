@@ -1,0 +1,288 @@
+<% layout("layouts/boilerplate") %>
+
+<style>
+
+#filters{
+display:flex;
+flex-wrap:wrap;
+margin-bottom:2rem;
+align-items:center;
+}
+
+.filters{
+text-align:center;
+margin-right:2rem;
+opacity:0.7;
+text-decoration:none;
+color:black;
+}
+
+.filters:hover{
+opacity:1;
+cursor:pointer;
+}
+
+.filters p{
+font-size:0.8rem;
+margin-top:5px;
+}
+
+.listing-card{
+border-radius:16px;
+overflow:hidden;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+transition:all 0.3s ease;
+}
+
+.listing-card:hover{
+transform:translateY(-5px);
+box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+.listing-img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.listing-title{
+font-size:1.3rem;
+font-weight:600;
+color:#333;
+}
+
+.listing-desc{
+color:#666;
+font-size:0.95rem;
+}
+
+.tax-info{
+display:none;
+color:green;
+font-weight:500;
+}
+
+.tax-toggle{
+border:1px solid black;
+border-radius:1rem;
+height:2rem;
+padding:1rem;
+margin-left:3rem;
+display:flex;
+align-items:center;
+}
+
+.budget-box{
+background:#f8f9fa;
+padding:1rem;
+border-radius:10px;
+margin-bottom:2rem;
+}
+
+</style>
+
+
+<div class="container">
+
+
+<!-- BUDGET PLANNER -->
+
+<div class="budget-box">
+
+<h5>Plan your stay by Budget</h5>
+
+<form action="/listings/budget" method="GET" class="row g-3">
+
+<div class="col-md-4">
+<input type="number" name="budget" class="form-control" placeholder="Total Budget ₹" required>
+</div>
+
+<div class="col-md-4">
+<input type="number" name="days" class="form-control" placeholder="Number of Days" required>
+</div>
+
+<div class="col-md-4">
+<button class="btn btn-danger">Find Stays</button>
+</div>
+
+</form>
+
+</div>
+
+
+<!-- FILTERS -->
+
+<div id="filters">
+
+<a href="/listings?category=Trending" class="filters">
+<i class="fa-solid fa-fire"></i>
+<p>Trending</p>
+</a>
+
+<a href="/listings?category=Rooms" class="filters">
+<i class="fa-solid fa-bed"></i>
+<p>Rooms</p>
+</a>
+
+<a href="/listings?category=Iconic Cities" class="filters">
+<i class="fa-solid fa-mountain-city"></i>
+<p>Iconic Cities</p>
+</a>
+
+<a href="/listings?category=Mountains" class="filters">
+<i class="fa-solid fa-mountain"></i>
+<p>Mountains</p>
+</a>
+
+<a href="/listings?category=Castles" class="filters">
+<i class="fa-brands fa-fort-awesome"></i>
+<p>Castles</p>
+</a>
+
+<a href="/listings?category=Amazing Pools" class="filters">
+<i class="fa-solid fa-person-swimming"></i>
+<p>Amazing Pools</p>
+</a>
+
+<a href="/listings?category=Camping" class="filters">
+<i class="fa-solid fa-campground"></i>
+<p>Camping</p>
+</a>
+
+<a href="/listings?category=Farms" class="filters">
+<i class="fa-solid fa-cow"></i>
+<p>Farms</p>
+</a>
+
+<a href="/listings?category=Arctic" class="filters">
+<i class="fa-regular fa-snowflake"></i>
+<p>Arctic</p>
+</a>
+
+<a href="/listings?category=Dome" class="filters">
+<i class="fa-solid fa-igloo"></i>
+<p>Dome</p>
+</a>
+
+<a href="/listings?category=Boats" class="filters">
+<i class="fa-solid fa-ship"></i>
+<p>Boats</p>
+</a>
+
+
+<div class="tax-toggle">
+
+<div class="form-check-reverse form-switch">
+
+<input class="form-check-input"
+type="checkbox"
+role="switch"
+id="switchCheckDefault">
+
+<label class="form-check-label" for="switchCheckDefault">
+Display Total After Taxes
+</label>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- LISTINGS -->
+
+<div class="row">
+
+<% if (allListings.length === 0) { %>
+
+<h3 class="text-center text-muted mt-4">
+No listings available.
+</h3>
+
+<% } %>
+
+
+<% allListings.forEach(listing => { %>
+
+<div class="col-md-4 col-sm-6 mb-4">
+
+<div class="listing-card card">
+
+<% if (listing.image && listing.image.url) { %>
+
+<img src="<%= listing.image.url %>" class="listing-img">
+
+<% } else { %>
+
+<img src="https://source.unsplash.com/random/?travel"
+class="listing-img">
+
+<% } %>
+
+<div class="card-body">
+
+<h5 class="listing-title">
+<%= listing.title %>
+</h5>
+
+<p class="listing-desc">
+
+<%= listing.description
+? listing.description.substring(0,80)
+: "No description available" %>
+
+</p>
+
+<p>
+
+₹ <%= listing.price.toLocaleString("en-IN") %> / night
+
+<span class="tax-info">
+(+18% GST included)
+</span>
+
+</p>
+
+<a href="/listings/<%= listing._id %>"
+class="btn btn-outline-primary w-100 mt-2">
+
+View Details
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<% }) %>
+
+</div>
+
+</div>
+
+
+<script>
+
+let taxSwitch = document.getElementById("switchCheckDefault");
+
+taxSwitch.addEventListener("click", () => {
+
+let taxInfo = document.getElementsByClassName("tax-info");
+
+for(let info of taxInfo){
+
+if(taxSwitch.checked){
+info.style.display="inline";
+}
+else{
+info.style.display="none";
+}
+
+}
+
+});
+
+</script>
