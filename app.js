@@ -96,13 +96,21 @@ app.use((req,res,next)=>{
 });
 
 
+// HOME ROUTE (fix for Cannot GET /)
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
+
+
 // ROUTES
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/users", userRouter);
 
 
-// SERVER
-app.listen(8080, ()=>{
-    console.log("server is listening to port 8080");
+// SERVER (Render compatible)
+const port = process.env.PORT || 8080;
+
+app.listen(port, () => {
+    console.log(`server is listening to port ${port}`);
 });
