@@ -1,8 +1,12 @@
 const Listing = require("../models/listing");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 
-const mapToken = process.env.MAP_TOKEN;
-const geocoder = mbxGeocoding({ accessToken: mapToken });
+// FIXED: safe Mapbox initialization
+let geocoder;
+
+if (process.env.MAP_TOKEN) {
+  geocoder = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
+}
 
 
 // INDEX (Search + Category)
@@ -35,7 +39,6 @@ module.exports.index = async (req, res) => {
 };
 
 
-
 // BUDGET PLANNER
 module.exports.budgetPlanner = async (req, res) => {
 
@@ -53,7 +56,6 @@ module.exports.budgetPlanner = async (req, res) => {
   res.render("listings/index.ejs", { allListings });
 
 };
-
 
 
 // SHOW
@@ -76,26 +78,33 @@ module.exports.ShowListing = async (req, res) => {
 };
 
 
-
 // NEW
 module.exports.renderNewForm = (req, res) => {
   res.render("listings/new.ejs");
 };
 
 
-
 // CREATE
 module.exports.createListing = async (req, res) => {
 
-  const response = await geocoder.forwardGeocode({
-    query: req.body.listing.location,
-    limit: 1
-  }).send();
+  let geometry = null;
+
+  // FIXED: safe geocoding
+  if (geocoder) {
+    const response = await geocoder.forwardGeocode({
+      query: req.body.listing.location,
+      limit: 1
+    }).send();
+
+    geometry = response.body.features[0].geometry;
+  }
 
   const newListing = new Listing(req.body.listing);
 
-  // save coordinates
-  newListing.geometry = response.body.features[0].geometry;
+  // save coordinates only if available
+  if (geometry) {
+    newListing.geometry = geometry;
+  }
 
   // save image from cloudinary
   newListing.image = {
@@ -113,7 +122,6 @@ module.exports.createListing = async (req, res) => {
   res.redirect("/listings");
 
 };
-
 
 
 // EDIT FORM
@@ -136,7 +144,6 @@ module.exports.renderEditForm = async (req, res) => {
   res.render("listings/edit.ejs", { listing, originalImageUrl });
 
 };
-
 
 
 // UPDATE
@@ -163,7 +170,6 @@ module.exports.updateListing = async (req, res) => {
 };
 
 
-
 // DELETE
 module.exports.destroyListing = async (req, res) => {
 
@@ -176,4 +182,3 @@ module.exports.destroyListing = async (req, res) => {
   res.redirect("/listings");
 
 };
-
